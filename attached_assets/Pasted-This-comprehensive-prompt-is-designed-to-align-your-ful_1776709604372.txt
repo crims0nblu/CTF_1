@@ -1,0 +1,70 @@
+This comprehensive prompt is designed to align your full-stack development with the sophisticated requirements of a high-end 3D social marketplace. Use this to guide your AI assistant or development team in finalizing the logic and UI.
+
+---
+
+### **Master Prompt: 3D Marketplace & Social Customization Platform**
+
+**Role:** You are a Lead Full-Stack Architect and UI/UX Specialist specializing in the MERN stack, Three.js, and Cloudinary.
+
+**Objective:** Finalize a fully functional, responsive, and dynamic 3D customization platform. The system must eliminate all static/hardcoded data and implement a robust social-media-driven marketplace where every interaction (likes, shares, forks, follows) is tracked in real-time.
+
+---
+
+### **1. Core Functionality & Logic Fixes**
+
+#### **A. Three.js Editor & Texture Wrapping**
+* **The Issue:** Models load, but textures/meshes fail to apply.
+* **The Fix:** * Implement a texture-loading utility that converts uploaded image files to `THREE.Texture` objects.
+    * Allow users to upload an image file (JPG/PNG), convert it to a texture, and apply it to a specific `mesh` name or all meshes in the `editorState`.
+    * Ensure the `editorState` in the database stores the `textureUrl` from Cloudinary so it persists upon reloading the project.
+
+#### **B. Project Lifecycle: Draft vs. Published**
+* **Draft Mode:** Saving as a draft should only require a `title` and `modelUrl`.
+* **Publishing Requirements:** Before a model can move to `status: "published"`, the system must enforce a validation check for:
+    * **Description:** Minimum 20 characters.
+    * **Category:** Must be selected from a predefined list.
+    * **Tags:** Array of strings to enable marketplace filtering.
+* **Redirection:** Clicking any product card must use dynamic routing (e.g., `/marketplace/:id`) to redirect the user to the specific Product Details tab, fetching data via `getProjectById`.
+
+#### **C. Authentication & User Management**
+* **Fail-Safe Auth:** Implement granular error codes for Login/Signup (e.g., `400: Password too short`, `409: User already exists`).
+* **Profile Editing:** * Users must be able to upload a profile picture to Cloudinary.
+    * **Logic:** If no avatar exists, use a UI-generated avatar based on the username initials.
+* **Social Graph:** Implement `followers` and `following` lists. The "Follow" button must update the User document's social arrays atomically.
+
+---
+
+### **2. Social & Community Engine**
+
+#### **A. Post & Marketplace Engagement**
+* **Dynamic Feed:** The Community/Post section must require a `Title`, `Details`, and `Tags` before submission.
+* **Interaction Suite:**
+    * **Likes/Saves:** Use MongoDB `$addToSet` to prevent duplicate likes and track counts accurately.
+    * **Forking:** Allow users to "Fork" a published model, which creates a new `Project` copy with the same `modelUrl` but a new `owner` ID and editable `editorState`.
+* **Real-time Stats:** Replace all placeholders with live data:
+    * Total users on platform.
+    * "Hot/Top" models based on `likesCount` and `viewsCount`.
+    * Current online user count (via Session tracking).
+
+---
+
+### **3. Technical Infrastructure & UI Implementation**
+
+#### **A. Backend (Node.js/ESM)**
+* **Server Port:** Unified at Port `10000` with CORS configured for Port `5173`.
+* **Cloudinary:** Models must be `resource_type: "raw"`; textures/avatars must be `resource_type: "image"`.
+* **Data Integrity:** Use an `enrichModel` utility to resolve Cloudinary URLs for all assets before sending to the frontend.
+
+#### **B. Frontend (React/Vite)**
+* **State Sync:** `Editor.tsx` must include `wireframe: boolean` and all transform properties in the `editorState` payload.
+* **Responsiveness:** Use Tailwind CSS to ensure the 3D Canvas and sidebars are fully responsive across mobile and desktop.
+* **API Layer:** Use the `api.ts` interceptor to attach the `accessToken` to every request for social actions (like, follow, save).
+
+---
+
+### **4. Execution Flow for Development**
+1.  **Phase 1:** Fix the `api.ts` port and interceptor to restore Login functionality.
+2.  **Phase 2:** Update the `Project` model and `updateProject` controller to support the full `editorState` and mandatory metadata.
+3.  **Phase 3:** Repair the Three.js `GLTFLoader` and `TextureLoader` logic to allow image wrapping on models.
+4.  **Phase 4:** Connect the Profile and Social Graph (Followers/Likes) to real MongoDB data.
+5.  **Phase 5:** Implement dynamic Redirection so every marketplace card leads to a unique, data-driven Product View.

@@ -1,0 +1,54 @@
+The "3D Lifecycle & Dynamic Dashboard" Implementation Prompt
+
+Role: Senior Full-Stack Developer (MERN + Three.js + Cloudinary)
+
+Task: Fix the 3D Editor's save/publish persistence and replace all hardcoded/static data in the Dashboard and Community Forum with dynamic logic fetched from MongoDB.
+1. Fix: Editor Save/Publish Workflow
+
+Objective: Capture the 3D model file and the user's custom presets, store them in Cloudinary and MongoDB, and link them to the user's profile.
+
+    File Persistence: In Editor.tsx, implement a logic where clicking "Save" or "Publish" first uploads the .glb file to Cloudinary as resource_type: "raw" via the backend.
+
+    State Capture: Gather the current Three.js presets (color, metalness, roughness, wireframe, scale, rotation, position, and textureUrl) into an editorState object.
+
+    Data Handshake: Send a single JSON payload to POST /api/projects.
+
+        Draft Mode: Allow saving with just a title and modelUrl.
+
+        Publish Mode: Enforce mandatory description, category, and tags.
+
+    Profile Reflection: Ensure the saved project immediately appears in the user’s "My Projects" or "Drafts" tab by fetching data from GET /api/projects/me.
+
+2. Fix: Three.js Texture & Mesh Application
+
+    Texture Wrapping: Implement a function that allows a user to upload an image file (JPG/PNG). The system must upload this image to Cloudinary, return the URL, and use THREE.TextureLoader to wrap that image onto the model’s mesh in real-time.
+
+    Preset Persistence: Ensure that when the project is reloaded, the editorState.textureUrl is used to re-apply the texture automatically.
+
+3. Replace Static Data with Dynamic Logic
+
+Objective: Delete all hardcoded arrays (e.g., const projects = [...]) and replace them with API calls.
+
+    Dashboard Logic:
+
+        User Stats: Fetch real counts from the database for "Total Likes," "Total Models," and "Followers."
+
+        Recent Activity: Populate the "Recent Projects" section using projectService.getMyProjects().
+
+        Profile UI: Use the user's uploaded avatar from Cloudinary; if null, generate a UI avatar from the username.
+
+    Community Forum & Marketplace:
+
+        Live Feed: Use GET /api/projects/public to populate the marketplace.
+
+        Engagement Tracking: Implement real likesCount, sharesCount, and viewsCount. When a user clicks "Like," it must trigger an atomic $inc update in MongoDB.
+
+        Redirection: Configure dynamic routing so clicking a model card redirects the user to /marketplace/:id, which fetches specific model data using getProjectById.
+
+4. Technical Constraints
+
+    Server Alignment: Force the backend to Port 10000 and the frontend api.ts to BASE_URL: "http://localhost:10000/api".
+
+    Auth Integrity: Ensure the api.ts interceptor correctly attaches the accessToken to all "Save" and "Like" requests to prevent 401 Unauthorized errors.
+
+    CORS: Backend must explicitly allow credentials: true and origin: "http://localhost:5173"
